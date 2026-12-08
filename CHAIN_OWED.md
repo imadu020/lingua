@@ -1,19 +1,24 @@
-# Launch chain owed — LINGUA (built 8 Dec 2026, repo-complete, NOT live)
+# Launch chain — LINGUA (built 8 Dec 2026; LIVE 8 Dec 2026)
 
-All steps need the owner's signed-in Chrome / fleet accounts, per the
-standard fleet chain. Nothing here blocks the build; the site is
-complete and verified locally (tests 21,457/21,457).
+Live URL: https://lingua-5bq.pages.dev (SUFFIXED — assigned by Cloudflare
+Pages; BASE fixed to it in build.py + tests, rebuilt, tests 21,457/21,457).
 
-1. **GitHub repo** `imadu020/lingua` — create in the cloud browser
-   (the fleet PAT cannot create repos), then push this repo (branch `main`).
-2. **Cloudflare Pages** project `lingua` (legacy import flow,
-   production branch `main`, framework None, build command EMPTY,
-   output `/`) → confirms the live URL, assumed
-   https://lingua.pages.dev. If the name is taken and a suffixed URL is
-   issued instead, update `BASE` in build.py, rebuild, re-run tests,
-   and re-push before continuing.
-3. **IndexNow** — ping all sitemap URLs once live (key
-   `718bf9ae5bede0245b5f648d85952e31`, key file already at repo root).
+Done:
+1. ✅ **GitHub repo** `imadu020/lingua` — created, pushed branch `main`
+   (BASE-fix commit 2527e6dc; ls-remote verified remote main == local HEAD).
+2. ✅ **Cloudflare Pages** project `lingua` (production branch `main`,
+   framework None, output `/`) → live at https://lingua-5bq.pages.dev.
+   BASE in build.py updated from https://lingua.pages.dev to
+   https://lingua-5bq.pages.dev, site rebuilt (13,170 URLs), tests
+   re-run green before push. Live-verified: homepage 200 (title
+   "LINGUA — Every Language on Earth | Hear the Earth Speak"),
+   /language/stan1293/ 200, sitemap.xml 200 with 13,170 lingua-5bq URLs,
+   robots.txt + IndexNow key file live.
+3. ✅ **IndexNow** — submitted 8 Dec 2026 (homepage + representative
+   sitemap URLs, 57 URLs; key `718bf9ae5bede0245b5f648d85952e31`,
+   key file at repo root) → HTTP 202 Accepted.
+
+Still owed:
 4. **GSC** — create property, verify, submit sitemap. (No verification
    meta is in the heads yet — add the account token to `head()` in
    build.py when the property is created, rebuild, push.)
@@ -21,8 +26,8 @@ complete and verified locally (tests 21,457/21,457).
    meta to `head()` when issued.)
 6. **GA4** — create a property in account "Imad's Websites" (417567704),
    then add the gtag block to `head()` in build.py, rebuild, push.
-7. **Adsterra** — register the site under its real live domain (step 2's
-   confirmed URL; adult OFF; NO popunder/social bar) and collect:
+7. **Adsterra** — register the site under its real live domain
+   (https://lingua-5bq.pages.dev; adult OFF; NO popunder/social bar) and collect:
    - 728×90 banner invoke key → `page-top` slot
    - 300×250 banner invoke key → `page-bottom` slot and the `in-content`
      slot (homepage) — they may share the key or use their own
