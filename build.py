@@ -10,7 +10,7 @@ assigns a suffixed URL, update BASE here and rebuild (see CHAIN_OWED.md).
 import json, os, re
 from collections import defaultdict
 
-BASE = "https://lingua.pages.dev"
+BASE = "https://lingua-5bq.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 GOLD = "#FFC400"
 

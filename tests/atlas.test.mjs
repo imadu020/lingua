@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname) + "/..";
-const BASE = "https://lingua.pages.dev";
+const BASE = "https://lingua-5bq.pages.dev";
 let pass = 0, fail = 0;
 function ok(cond, msg) {
   if (cond) { pass++; } else { fail++; console.log("FAIL:", msg); }
