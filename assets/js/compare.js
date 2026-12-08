@@ -17,6 +17,14 @@
       window.LINGUA_search(input.value, 7).then(function (hits) {
         if (mine !== seq) return;
         out.innerHTML = "";
+        if (!hits.length) {
+          var d = document.createElement("div");
+          d.className = "muted small";
+          d.style.cssText = "padding:9px 2px";
+          d.textContent = "No language matches — try another spelling.";
+          out.appendChild(d);
+          return;
+        }
         hits.forEach(function (r) {
           var a = document.createElement("a");
           a.href = "#";

@@ -23,21 +23,64 @@
   function famName(code) { return FAM[code] || ""; }
   window.LINGUA_famName = famName;
 
+  /* fold(): case- and accent-insensitive form, so "Francais" finds
+     "Français" and "espanol" finds "español". Non-Latin scripts pass
+     through unchanged. */
+  function fold(s) {
+    return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+  /* Well-known names the datasets do not carry as a name or native
+     label: common exonyms and endonyms, mapped to the record a speaker
+     means. Kept deliberately small and factual. */
+  var ALIASES = {
+    "farsi": "west2369",       /* Iranian Persian */
+    "castilian": "stan1288",   /* Spanish */
+    "cantonese": "yuec1235",   /* Yue Chinese */
+    "中文": "mand1415",         /* Mandarin Chinese */
+    "普通话": "mand1415",
+    "汉语": "mand1415"
+  };
+  var foldedCache = null;
+  function folded(rs) {
+    if (!foldedCache || foldedCache.src !== rs) {
+      var names = new Array(rs.length), nats = new Array(rs.length);
+      for (var i = 0; i < rs.length; i++) {
+        names[i] = fold(rs[i][1]);
+        nats[i] = rs[i][9] ? fold(rs[i][9]) : "";
+      }
+      foldedCache = { src: rs, names: names, nats: nats };
+    }
+    return foldedCache;
+  }
   function search(q, limit) {
     q = q.trim().toLowerCase();
     if (!q) return Promise.resolve([]);
+    var fq = fold(q);
     return rows().then(function (rs) {
-      var starts = [], contains = [];
+      var F = folded(rs);
+      var aliasHit = null, exact = [], exactName = [], starts = [],
+          natHits = [], tokenHits = [], contains = [];
+      var aliasCode = ALIASES[fq];
+      var tokens = fq.split(/\s+/).filter(Boolean);
       for (var i = 0; i < rs.length; i++) {
         var r = rs[i];
-        var name = r[1].toLowerCase();
-        if (name.indexOf(q) === 0 || (r[9] && r[9].toLowerCase().indexOf(q) === 0)) starts.push(r);
-        else if (name.indexOf(q) >= 0 || r[0] === q || (r[2] && r[2] === q)) contains.push(r);
-        if (starts.length >= limit && contains.length >= limit) break;
+        if (aliasCode && r[0] === aliasCode) { aliasHit = r; continue; }
+        if (r[0] === q || (r[2] && r[2].toLowerCase() === q)) { exact.push(r); continue; }
+        var nm = F.names[i], nt = F.nats[i];
+        if (nm === fq || (nt && nt === fq)) exactName.push(r);
+        else if (nm.indexOf(fq) === 0) starts.push(r);
+        else if (nt && nt.indexOf(fq) >= 0) natHits.push(r);
+        else if (tokens.length > 1 && tokens.every(function (t) {
+          return nm.indexOf(t) >= 0 || (nt && nt.indexOf(t) >= 0);
+        })) tokenHits.push(r);
+        else if (nm.indexOf(fq) >= 0) contains.push(r);
       }
       var byPop = function (a, b) { return (b[8] || 0) - (a[8] || 0); };
-      starts.sort(byPop); contains.sort(byPop);
-      return starts.concat(contains).slice(0, limit);
+      exact.sort(byPop); exactName.sort(byPop); starts.sort(byPop);
+      natHits.sort(byPop); tokenHits.sort(byPop); contains.sort(byPop);
+      var out = exact.concat(exactName, starts, natHits, tokenHits, contains);
+      if (aliasHit) out.unshift(aliasHit);
+      return out.slice(0, limit);
     });
   }
   window.LINGUA_search = search;
@@ -137,6 +180,11 @@
         "<b>Save to My Languages</b> — your collection lives on this device, no account needed.</p>";
     } else {
       rows().then(function (rs) {
+        if (!rs.length) {
+          mine.innerHTML = "<p class='muted'>Your saved languages live on this device, " +
+            "but the atlas index could not load just now — check your connection and reload.</p>";
+          return;
+        }
         var byCode = {};
         rs.forEach(function (r) { byCode[r[0]] = r; });
         mine.innerHTML = "";

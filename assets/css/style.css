@@ -41,13 +41,13 @@ p{margin:0 0 1em}
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .head-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;
   align-items:center;gap:22px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);min-height:44px;
   font-size:1.28rem;font-weight:600;letter-spacing:.14em}
 .brand:hover{text-decoration:none}
 .brand img{display:block}
 .brand .dot-i{color:var(--gold)}
 .site-head nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
-.site-head nav a{color:var(--muted);font-size:.95rem}
+.site-head nav a{color:var(--muted);font-size:.95rem;padding:11px 2px}
 .site-head nav a:hover{color:var(--text);text-decoration:none}
 
 /* hero + globe */
@@ -111,14 +111,16 @@ section.block{padding:44px 0 8px}
 .rows .r-n{color:var(--gold);font-weight:300;font-size:1.15rem;white-space:nowrap}
 .rows .r-m{color:var(--muted);font-size:.88rem;text-align:right}
 .cols{columns:2;column-gap:34px}
-@media(max-width:640px){.cols{columns:1}}
-.cols a{display:block;padding:5px 0;color:var(--text);break-inside:avoid}
+@media(max-width:640px){.cols{columns:1}
+  table.facts th{width:118px}}
+.cols a{display:block;padding:11px 0;color:var(--text);break-inside:avoid}
 .cols a:hover{color:var(--gold);text-decoration:none}
 .cols .r-m{color:var(--faint);font-size:.85rem}
 
 /* chips + buttons */
 .chip{display:inline-block;border:1px solid var(--line2);border-radius:999px;
   padding:3px 12px;font-size:.83rem;color:var(--muted);margin:0 6px 6px 0}
+a.chip{padding:12px 14px}
 .chip b{color:var(--text);font-weight:600}
 .chip.danger{border-color:rgba(255,120,90,.5);color:#FFB4A2}
 .chip.safe{border-color:rgba(120,220,160,.4);color:#A9E5C3}
@@ -126,7 +128,7 @@ section.block{padding:44px 0 8px}
   font-weight:650;border:0;border-radius:12px;padding:13px 22px;font-size:1rem;cursor:pointer}
 .btn:hover{text-decoration:none;filter:brightness(1.07)}
 .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
-.btn.small{padding:8px 15px;font-size:.9rem}
+.btn.small{padding:11px 15px;font-size:.9rem}
 
 /* language portrait */
 .portrait{min-height:56vh;display:flex;flex-direction:column;justify-content:center;
@@ -138,7 +140,7 @@ section.block{padding:44px 0 8px}
   right:-90px;top:-90px;pointer-events:none;opacity:.16;
   background:radial-gradient(circle,var(--gold) 0%,transparent 65%)}
 .path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:20px 0 4px;font-size:.94rem}
-.path a{color:var(--muted)}
+.path a{color:var(--muted);padding:10px 2px}
 .path a:hover{color:var(--gold);text-decoration:none}
 .path .sep{color:var(--faint)}
 .path .here{color:var(--text);font-weight:600}
@@ -156,8 +158,13 @@ table.facts td .big{font-size:1.7rem;font-weight:300;letter-spacing:-.02em}
   border-radius:10px;color:var(--text);padding:11px 13px;font-size:1rem}
 .cmp-col .results{position:static;box-shadow:none;margin-top:8px}
 
-/* ads (fleet pattern: empty slots remove themselves) */
-.ad-slot{margin:26px auto;text-align:center;max-width:970px}
+/* ads (fleet pattern: unfilled slots never render, so they can never
+   shift layout; a filled slot reserves its unit's height) */
+.ad-slot{display:none;margin:26px auto;text-align:center;max-width:970px}
+.ad-slot.filled{display:block}
+.ad-slot.filled[data-slot="page-top"]{min-height:118px}
+.ad-slot.filled[data-slot="page-bottom"],
+.ad-slot.filled[data-slot="in-content"]{min-height:278px}
 .ad-slot .ad-label{color:var(--faint);font-size:.72rem;letter-spacing:.18em;
   text-transform:uppercase;margin-bottom:6px}
 
@@ -167,7 +174,7 @@ table.facts td .big{font-size:1.7rem;font-weight:300;letter-spacing:-.02em}
 .site-foot .f-brand{display:flex;align-items:center;gap:9px;color:var(--text);
   font-weight:600;letter-spacing:.14em;margin-bottom:10px}
 .site-foot nav{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}
-.site-foot nav a{color:var(--muted)}
+.site-foot nav a{color:var(--muted);padding:10px 0}
 .site-foot nav a:hover{color:var(--text);text-decoration:none}
 
 .prose{max-width:44em}

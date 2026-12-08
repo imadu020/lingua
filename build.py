@@ -262,14 +262,24 @@ def lang_link_list(recs):
                    f'<span class="r-m">· {" · ".join(meta)}</span></a>')
     return "\n".join(out)
 
+def letter_slug(L):
+    # Almost every first letter is its own page slug, as at launch. The
+    # one exception is "/": the Khoisan click names that begin with it
+    # once produced the path /languages/// , which overwrote the hub
+    # itself. They get a "symbols" page instead — never let a slug be
+    # a path separator again.
+    if L == "/":
+        return "symbols"
+    return L.lower()
+
 def languages_hub():
     by_letter = defaultdict(list)
     for r in LANGS.values():
         by_letter[r["name"][0].upper()].append(r)
-    letters = sorted(by_letter)
+    letters = sorted(by_letter, key=lambda L: (letter_slug(L) == "symbols", L))
     cells = ""
     for L in letters:
-        cells += (f'<a class="card" href="/languages/{L.lower()}/"><div class="c-top">'
+        cells += (f'<a class="card" href="/languages/{letter_slug(L)}/"><div class="c-top">'
                   f'<span class="c-name">{L}</span><span class="c-n">{fmt_num(len(by_letter[L]))}</span></div>'
                   f'<div class="c-meta">languages beginning with {L}</div></a>\n')
     html = head("All Languages A–Z — LINGUA",
@@ -301,7 +311,7 @@ def languages_hub():
         html = head(f"Languages beginning with {L} — LINGUA",
                     f"{fmt_num(len(recs))} languages beginning with {L}: family, region, "
                     "vitality and speaker counts where published.",
-                    f"/languages/{L.lower()}/")
+                    f"/languages/{letter_slug(L)}/")
         html += f"""
 <div class="wrap">
 <section class="block">
@@ -313,7 +323,7 @@ def languages_hub():
 </div>
 """
         html += foot()
-        page(f"/languages/{L.lower()}/", html)
+        page(f"/languages/{letter_slug(L)}/", html)
 
 # ============================== LANGUAGE PAGES ==============================
 AES_BLURB = {
@@ -331,7 +341,7 @@ def language_pages():
         native = r.get("native")
         portrait = native if native else name
         top = top_of(r)
-        path_codes = r["path"][:-1]  # family ancestors, root first
+        path_codes = r["path"]  # family ancestors, root first, immediate parent last
         crumbs = [(BASE + "/", "LINGUA")]
         path_html = '<a href="/">Atlas</a>'
         if path_codes:
@@ -346,13 +356,20 @@ def language_pages():
         schema = {"@context": "https://schema.org", "@type": "BreadcrumbList",
                   "itemListElement": [{"@type": "ListItem", "position": i + 1,
                                        "name": n, "item": u} for i, (u, n) in enumerate(crumbs)]}
-        desc_bits = [f"{name}"]
-        if native:
-            desc_bits.append(f"({native})")
-        desc_bits.append("— language profile: family, where it is spoken, vitality")
-        if r.get("speakers"):
-            desc_bits.append(f", {fmt_speakers(r['speakers'])} speakers")
-        desc = " ".join(desc_bits) + ". From Glottolog 5.4 data on LINGUA."
+        def _desc(with_native):
+            d = name
+            if with_native and native:
+                d += f" ({native})"
+            d += " — language profile: family, where it is spoken, vitality"
+            if r.get("speakers"):
+                d += f", {fmt_speakers(r['speakers'])} speakers"
+            return d + ". From Glottolog 5.4 data on LINGUA."
+        desc = _desc(True)
+        if len(desc) > 160:
+            desc = _desc(False)
+        if len(desc) > 160:
+            desc = (f"{name} — language profile: family, where it is spoken, "
+                    "vitality. From Glottolog 5.4 data on LINGUA.")
         html = head(f"{name} — Language Profile | LINGUA", desc,
                     f"/language/{code}/", extra_schema=schema, og_type="article")
         chips = ""
@@ -395,6 +412,10 @@ def language_pages():
             more = f' <span class="muted small">+ {len(r["dialects"]) - 60} more in Glottolog</span>' if len(r["dialects"]) > 60 else ""
             dialects = (f'<section class="block"><p class="kicker">Dialects</p>'
                         f'<h2>{fmt_num(len(r["dialects"]))} recorded dialects</h2><p>{dl}{more}</p></section>')
+        # exactly one H1 per page: the name line when a native name is
+        # shown big, otherwise the big portrait IS the name
+        pn_tag = "div" if native else "h1"
+        nm_tag = "h1" if native else "p"
         sibs = ""
         if r["siblings"]:
             pf = r["parent_family"]
@@ -405,8 +426,8 @@ def language_pages():
 <div class="wrap">
 <section class="portrait">
   <div class="p-glow"></div>
-  <div class="p-native" lang="und">{esc(portrait)}</div>
-  <p class="p-name">{esc(name) if native else "A language of our Earth"}</p>
+  <{pn_tag} class="p-native" lang="und">{esc(portrait)}</{pn_tag}>
+  <{nm_tag} class="p-name">{esc(name) if native else "A language of our Earth"}</{nm_tag}>
   <p>{chips}</p>
   <p><button class="btn ghost small" data-save="{code}">☆ Save to My Languages</button></p>
 </section>
@@ -493,7 +514,7 @@ def family_pages():
             anc = FAMS[anc]["parent"]
         top_code = anc
         path_html = '<a href="/">Atlas</a> <span class="sep">→</span> <a href="/families/">Families</a>'
-        for pc in f["path"][:-1]:
+        for pc in f["path"]:
             path_html += f' <span class="sep">→</span> <a href="/family/{pc}/">{esc(fam_name(pc))}</a>'
         path_html += f' <span class="sep">→</span> <span class="here">{esc(name)}</span>'
         kind_note = ""
@@ -521,7 +542,7 @@ def family_pages():
 <section class="portrait" style="min-height:38vh">
   <div class="p-glow"></div>
   <p class="kicker"><span class="swatch" style="background:{hue_css(top_code)}"></span>A language family</p>
-  <div class="p-native" style="font-size:clamp(2.4rem,7.5vw,5.2rem)">{esc(name)}</div>
+  <h1 class="p-native" style="font-size:clamp(2.4rem,7.5vw,5.2rem)">{esc(name)}</h1>
   <p class="p-name"><span style="font-size:1.6em;color:var(--text);font-weight:300">{fmt_num(f['language_count'])}</span> languages descend from this branch</p>
   {kind_note}
 </section>
@@ -586,7 +607,8 @@ def region_pages():
   <p class="kicker">Most spoken</p>
   <h2>The biggest voices of {esc(m)}</h2>
   <div class="rows">{spk_rows}</div>
-  <p class="src">Speaker counts from Wikidata (CC0), where published.</p>
+  <p class="src">Ranked by each language's worldwide speaker total — the datasets publish
+  one global count per language, not a split by region. Speaker counts from Wikidata (CC0), where published.</p>
 </section>
 {ad("page-bottom")}
 </div>

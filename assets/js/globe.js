@@ -159,11 +159,18 @@
   size();
   draw();
   window.addEventListener("resize", function () { size(); draw(); });
+  function loadFailed() {
+    var hint = document.querySelector(".globe-hint");
+    if (hint) {
+      hint.textContent = "The globe's data could not load — please check your " +
+        "connection and reload, or explore the atlas with search and browse above.";
+    }
+  }
   fetch("/assets/data/land.json").then(function (r) { return r.json(); }).then(function (d) {
     land = d; draw();
   }).catch(function () {});
   fetch("/assets/data/index.json").then(function (r) { return r.json(); }).then(function (d) {
     langs = d.rows; draw();
     if (!reduced) startStop();
-  }).catch(function () {});
+  }).catch(loadFailed);
 })();

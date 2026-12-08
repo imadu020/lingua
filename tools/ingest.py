@@ -121,7 +121,7 @@ for rec in langs.values():
 
 # ---------- Family tree ----------
 for f in fams.values():
-    f["parent"] = f["path"][-2] if len(f["path"]) >= 2 else None
+    f["parent"] = f["path"][-1] if f["path"] else None
     f["top"] = f["path"][0] if f["path"] else f["code"]
     f["children"] = []
     f["direct_languages"] = []
@@ -129,14 +129,14 @@ for f in fams.values():
     if f["parent"] and f["parent"] in fams:
         fams[f["parent"]]["children"].append(f["code"])
 for rec in langs.values():
-    rec["parent_family"] = rec["path"][-2] if len(rec["path"]) >= 2 else None
+    rec["parent_family"] = rec["path"][-1] if rec["path"] else None
     if rec["parent_family"] and rec["parent_family"] in fams:
         fams[rec["parent_family"]]["direct_languages"].append(rec["code"])
 
 # descendant language count per family (via path prefix)
 fam_counts = defaultdict(int)
 for rec in langs.values():
-    for anc in rec["path"][:-1]:
+    for anc in rec["path"]:
         fam_counts[anc] += 1
 for code, f in fams.items():
     f["language_count"] = fam_counts.get(code, 0)
