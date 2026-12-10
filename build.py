@@ -136,7 +136,7 @@ def foot(fam_map_js=False):
     <div class="f-brand"><img src="/assets/img/logo.svg" alt="" width="24" height="24">LINGUA</div>
     <p>{esc(DISCLAIMER)}</p>
     <nav>{''.join(f'<a href="{u}">{n}</a>' for n, u in NAV)}
-    <a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a></nav>
+    <a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
     <p class="small">Part of the WebMint family of free tools · Sibling atlases:
     <a href="https://far-worlds.pages.dev">FarWorlds</a> ·
     <a href="https://quakelive.pages.dev">QuakeLive</a></p>

@@ -97,7 +97,7 @@ for (const p of ["languages/index.html", "families/index.html", "vanishing/index
 }
 ok(read("robots.txt").includes(BASE + "/sitemap.xml"), "robots points at sitemap");
 ok(read("data-sources/index.html").includes("CC BY 4.0"), "Glottolog credited with licence");
-ok(read("assets/js/ads.js").includes('smartlink: ""'), "ads smartlink empty until launch");
+ok(read("assets/js/ads.js").includes('smartlink: "https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262"'), "ads smartlink wired with the site's registered key (6268073, 10 Dec 2026)");
 ok(!read("index.html").includes("PASTE_"), "no ad placeholder leaks into pages");
 
 console.log(`\nLINGUA tests: ${pass} passed, ${fail} failed`);
