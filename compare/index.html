@@ -3,17 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compare Languages — LINGUA</title>
+<meta name="theme-color" content="#05070A">
+<title>Compare Two Languages Side by Side — Speakers &amp; Family | LINGUA</title>
 <meta name="description" content="Put any two of the world's languages side by side: speakers, family, region and vitality — from Glottolog and Wikidata data.">
 <link rel="canonical" href="https://lingua-5bq.pages.dev/compare/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LINGUA">
-<meta property="og:title" content="Compare Languages — LINGUA">
+<meta property="og:title" content="Compare Two Languages Side by Side — Speakers &amp; Family | LINGUA">
 <meta property="og:description" content="Put any two of the world's languages side by side: speakers, family, region and vitality — from Glottolog and Wikidata data.">
 <meta property="og:url" content="https://lingua-5bq.pages.dev/compare/">
 <meta property="og:image" content="https://lingua-5bq.pages.dev/assets/og.png">
+<meta property="og:image:alt" content="LINGUA — a night globe lit by the world's languages">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Compare Languages — LINGUA">
+<meta name="twitter:image" content="https://lingua-5bq.pages.dev/assets/og.png">
+<meta name="twitter:title" content="Compare Two Languages Side by Side — Speakers &amp; Family | LINGUA">
 <meta name="twitter:description" content="Put any two of the world's languages side by side: speakers, family, region and vitality — from Glottolog and Wikidata data.">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -28,7 +31,7 @@
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="34" height="34">LINGUA</a>
-    <nav><a href="/languages/">Languages</a><a href="/families/">Families</a><a href="/vanishing/">Vanishing Voices</a><a href="/compare/">Compare</a><a href="/my-languages/">My Languages</a><a href="/about/">About</a></nav>
+    <nav><a href="/languages/">Languages</a><a href="/countries/">Countries</a><a href="/families/">Families</a><a href="/most-spoken/">Most Spoken</a><a href="/vanishing/">Vanishing Voices</a><a href="/compare/">Compare</a><a href="/my-languages/">My Languages</a><a href="/about/">About</a></nav>
   </div>
 </header>
 <main>
@@ -44,9 +47,15 @@
 <div class="cmp-grid">
   <div class="cmp-col"><label>First language<input type="text" data-cmp-input="a" autocomplete="off" placeholder="e.g. Mandarin Chinese"></label>
     <div class="results" data-cmp-results="a"></div><div data-cmp-view="a"></div></div>
-  <div class="cmp-col"><label>Second language<input type="text" data-cmp-input="b" autocomplete="off" placeholder="e.g. Livonian"></label>
+  <div class="cmp-col"><label>Second language<input type="text" data-cmp-input="b" autocomplete="off" placeholder="e.g. Basque"></label>
     <div class="results" data-cmp-results="b"></div><div data-cmp-view="b"></div></div>
 </div>
+<p class="muted">Try a pairing:
+<a href="/compare/?a=mand1415&b=stan1293">Mandarin vs English</a> ·
+<a href="/compare/?a=urdu1245&b=hind1269">Urdu vs Hindi</a> ·
+<a href="/compare/?a=basq1248&b=stan1293">Basque vs English</a>.
+Your pairing lives in the address bar — copy the link to share it.</p>
+<p><button class="btn ghost small" data-cmp-share hidden>Copy link to this comparison</button></p>
 <div class="ad-slot" data-slot="page-bottom"></div>
 
 </div>
@@ -56,8 +65,8 @@
   <div class="wrap">
     <div class="f-brand"><img src="/assets/img/logo.svg" alt="" width="24" height="24">LINGUA</div>
     <p>LINGUA is a language atlas. Every fact here comes from Glottolog 5.4 (Max Planck Institute for Evolutionary Anthropology, CC BY 4.0), fetched 8 December 2026, joined with speaker counts and native names from Wikidata (CC0) where Wikidata publishes them. What neither source publishes is shown as not published — never estimated, never filled in.</p>
-    <nav><a href="/languages/">Languages</a><a href="/families/">Families</a><a href="/vanishing/">Vanishing Voices</a><a href="/compare/">Compare</a><a href="/my-languages/">My Languages</a><a href="/about/">About</a>
-    <a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
+    <nav><a href="/languages/">Languages</a><a href="/countries/">Countries</a><a href="/families/">Families</a><a href="/most-spoken/">Most Spoken</a><a href="/vanishing/">Vanishing Voices</a><a href="/compare/">Compare</a><a href="/my-languages/">My Languages</a><a href="/about/">About</a>
+    <a href="/extinct-languages/">Extinct Languages</a><a href="/sign-languages/">Sign Languages</a><a href="/language-isolates/">Language Isolates</a><a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
     <p class="small">Part of the WebMint family of free tools · Sibling atlases:
     <a href="https://far-worlds.pages.dev">FarWorlds</a> ·
     <a href="https://quakelive.pages.dev">QuakeLive</a></p>

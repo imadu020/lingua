@@ -7,7 +7,7 @@ values the datasets do not publish are shown as not published, never
 estimated or filled in. BASE is the assumed Pages URL — if the launch
 assigns a suffixed URL, update BASE here and rebuild (see CHAIN_OWED.md).
 """
-import json, os, re
+import json, os, re, unicodedata
 from collections import defaultdict
 
 BASE = "https://lingua-5bq.pages.dev"
@@ -68,9 +68,46 @@ for rec in LANGS.values():
         for m in rec["macro"]:
             FAM_MACROS[anc].add(m)
 
-NAV = [("Languages", "/languages/"), ("Families", "/families/"),
+NAV = [("Languages", "/languages/"), ("Countries", "/countries/"),
+       ("Families", "/families/"), ("Most Spoken", "/most-spoken/"),
        ("Vanishing Voices", "/vanishing/"), ("Compare", "/compare/"),
        ("My Languages", "/my-languages/"), ("About", "/about/")]
+
+# ---- countries (11 Dec 2026 SEO/query pass): every country in the data
+# gets a real page — "languages spoken in X" / "how many languages in X"
+# is a top atlas query and was previously unanswerable on the site.
+# Display names shorten long official forms; the official form is still
+# shown on the page itself. Slugs come from the display name.
+COUNTRY_DISPLAY = {
+    "United States of America": "United States",
+    "United Kingdom of Great Britain and Northern Ireland": "United Kingdom",
+    "Russian Federation": "Russia",
+    "Iran, Islamic Republic of": "Iran",
+    "Korea, Republic of": "South Korea",
+    "Korea, Democratic People's Republic of": "North Korea",
+    "Congo, Democratic Republic of the": "DR Congo",
+    "Venezuela, Bolivarian Republic of": "Venezuela",
+    "Bolivia, Plurinational State of": "Bolivia",
+    "Tanzania, United Republic of": "Tanzania",
+    "Syrian Arab Republic": "Syria",
+    "Moldova, Republic of": "Moldova",
+    "Netherlands, Kingdom of the": "Netherlands",
+    "Brunei Darussalam": "Brunei",
+    "Micronesia, Federated States of": "Micronesia",
+    "Lao People's Democratic Republic": "Laos",
+    "Viet Nam": "Vietnam",
+}
+def country_display(name):
+    return COUNTRY_DISPLAY.get(name, name)
+def country_slug(name):
+    t = unicodedata.normalize("NFKD", country_display(name)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+COUNTRIES = defaultdict(list)          # official name -> [records]
+for _r in LANGS.values():
+    for _c in _r["country_names"]:
+        COUNTRIES[_c].append(_r)
+COUNTRY_BY_SLUG = {country_slug(c): c for c in COUNTRIES}
+assert len(COUNTRY_BY_SLUG) == len(COUNTRIES), "country slug collision"
 
 DISCLAIMER = ("LINGUA is a language atlas. Every fact here comes from Glottolog 5.4 "
               "(Max Planck Institute for Evolutionary Anthropology, CC BY 4.0), fetched "
@@ -93,6 +130,7 @@ def head(title, desc, path, extra_schema=None, og_type="website"):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070A">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
@@ -102,7 +140,9 @@ def head(title, desc, path, extra_schema=None, og_type="website"):
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image:alt" content="LINGUA — a night globe lit by the world's languages">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{BASE}/assets/og.png">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
@@ -136,7 +176,7 @@ def foot(fam_map_js=False):
     <div class="f-brand"><img src="/assets/img/logo.svg" alt="" width="24" height="24">LINGUA</div>
     <p>{esc(DISCLAIMER)}</p>
     <nav>{''.join(f'<a href="{u}">{n}</a>' for n, u in NAV)}
-    <a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
+    <a href="/extinct-languages/">Extinct Languages</a><a href="/sign-languages/">Sign Languages</a><a href="/language-isolates/">Language Isolates</a><a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
     <p class="small">Part of the WebMint family of free tools · Sibling atlases:
     <a href="https://far-worlds.pages.dev">FarWorlds</a> ·
     <a href="https://quakelive.pages.dev">QuakeLive</a></p>
@@ -182,10 +222,10 @@ def home():
         region_rows += (f'<a href="/region/{slug}/"><span class="r-name">{esc(m)}</span>'
                         f'<span><span class="r-n">{fmt_num(META["macro_counts"][m])}</span> '
                         f'<span class="r-m">languages</span></span></a>\n')
-    html = head("LINGUA — Every Language on Earth | Hear the Earth Speak",
+    html = head(f"How Many Languages Are There? All {fmt_num(N_LANG)} on One Atlas | LINGUA",
                 f"Explore all {fmt_num(N_LANG)} languages on one living night atlas: "
-                "the planet lit by languages, their families, scripts, speaker counts "
-                "and the voices falling silent. Real data from Glottolog 5.4. Free, no sign-up.",
+                "families, countries, speaker counts and the voices falling silent. "
+                "Real Glottolog 5.4 data. Free, no sign-up.",
                 "/")
     html += f"""
 <div class="wrap">
@@ -240,6 +280,18 @@ def home():
   naming the world goes with them. Glottolog tracks the danger for every language it can —
   and the picture is not gentle. <a href="/vanishing/">See the vanishing voices →</a></p>
 </section>
+<section class="block">
+  <p class="kicker">Answers, from the data</p>
+  <h2>The questions everyone asks</h2>
+  <div class="cards">
+    <a class="card" href="/most-spoken/"><div class="c-top"><span class="c-name">Most spoken languages</span><span class="c-n">1</span></div><div class="c-meta">Mandarin Chinese leads the published counts — see the full ranking</div></a>
+    <a class="card" href="/countries/"><div class="c-top"><span class="c-name">Country with most languages</span><span class="c-n">{fmt_num(len(COUNTRIES["Papua New Guinea"]))}</span></div><div class="c-meta">Papua New Guinea — languages by country, all {fmt_num(len(COUNTRIES))} countries ranked</div></a>
+    <a class="card" href="/families/"><div class="c-top"><span class="c-name">Largest language family</span><span class="c-n">{fmt_num(max(f["language_count"] for f in FAMS.values() if not f["parent"]))}</span></div><div class="c-meta">Atlantic-Congo — the great families ranked by languages</div></a>
+    <a class="card" href="/vanishing/"><div class="c-top"><span class="c-name">Endangered languages</span><span class="c-n">{fmt_num(endangered)}</span></div><div class="c-meta">threatened to nearly extinct — and {fmt_num(META["aes_counts"]["6"])} already gone</div></a>
+    <a class="card" href="/sign-languages/"><div class="c-top"><span class="c-name">Sign languages</span><span class="c-n">{fmt_num(sum(1 for r in LANGS.values() if r["category"] == "Sign Language"))}</span></div><div class="c-meta">full languages, with families of their own</div></a>
+    <a class="card" href="/language-isolates/"><div class="c-top"><span class="c-name">Language isolates</span><span class="c-n">{fmt_num(sum(1 for r in LANGS.values() if not r["family_id"]))}</span></div><div class="c-meta">no known relatives anywhere on Earth — Basque is one</div></a>
+  </div>
+</section>
 {ad("page-bottom")}
 </div>
 <script src="/assets/js/globe.js" defer></script>
@@ -282,7 +334,7 @@ def languages_hub():
         cells += (f'<a class="card" href="/languages/{letter_slug(L)}/"><div class="c-top">'
                   f'<span class="c-name">{L}</span><span class="c-n">{fmt_num(len(by_letter[L]))}</span></div>'
                   f'<div class="c-meta">languages beginning with {L}</div></a>\n')
-    html = head("All Languages A–Z — LINGUA",
+    html = head(f"List of All {fmt_num(N_LANG)} Languages A–Z | LINGUA",
                 f"Browse all {fmt_num(N_LANG)} languages in the LINGUA atlas, A to Z — "
                 "each with its family, region, vitality and speaker count where published.",
                 "/languages/")
@@ -360,7 +412,7 @@ def language_pages():
             d = name
             if with_native and native:
                 d += f" ({native})"
-            d += " — language profile: family, where it is spoken, vitality"
+            d += f" language — {(fam_name(top) + ' family, ') if top else 'a language isolate, '}where it is spoken, vitality"
             if r.get("speakers"):
                 d += f", {fmt_speakers(r['speakers'])} speakers"
             return d + ". From Glottolog 5.4 data on LINGUA."
@@ -368,9 +420,9 @@ def language_pages():
         if len(desc) > 160:
             desc = _desc(False)
         if len(desc) > 160:
-            desc = (f"{name} — language profile: family, where it is spoken, "
-                    "vitality. From Glottolog 5.4 data on LINGUA.")
-        html = head(f"{name} — Language Profile | LINGUA", desc,
+            desc = (f"{name} language — family, where it is spoken, vitality. "
+                    "From Glottolog 5.4 data on LINGUA.")
+        html = head(f"{name} Language — Speakers, Family & Where It Is Spoken | LINGUA", desc,
                     f"/language/{code}/", extra_schema=schema, og_type="article")
         chips = ""
         if top:
@@ -394,7 +446,9 @@ def language_pages():
         else:
             spk = ('<tr><th>Speakers</th><td><span class="muted">No open speaker count is published '
                    'for this language. We show nothing rather than guess.</span></td></tr>')
-        countries = ", ".join(esc(c) for c in r["country_names"]) or "Not listed in Glottolog"
+        countries = ", ".join(
+            f'<a href="/country/{country_slug(c)}/">{esc(country_display(c))}</a>'
+            for c in r["country_names"]) or "Not listed in Glottolog"
         coords = ""
         if r["lat"] is not None:
             coords = (f'<tr><th>Homeland coordinates</th><td><span class="big">{r["lat"]:.2f}°, {r["lon"]:.2f}°</span>'
@@ -429,7 +483,8 @@ def language_pages():
   <{pn_tag} class="p-native" lang="und">{esc(portrait)}</{pn_tag}>
   <{nm_tag} class="p-name">{esc(name) if native else "A language of our Earth"}</{nm_tag}>
   <p>{chips}</p>
-  <p><button class="btn ghost small" data-save="{code}">☆ Save to My Languages</button></p>
+  <p><button class="btn ghost small" data-save="{code}">☆ Save to My Languages</button>
+     <a class="btn ghost small" href="/compare/?a={code}">Compare {esc(name)} with…</a></p>
 </section>
 <div class="path">{path_html}</div>
 {ad("page-top")}
@@ -470,7 +525,7 @@ def families_hub():
         kind = "" if f["category"] == "Family" else ' · <span class="r-m">grouping</span>'
         rows += (f'<a href="/family/{c}/"><span class="r-name"><span class="swatch" style="background:{hue_css(c)}"></span>{esc(f["name"])}{kind}</span>'
                  f'<span class="r-n">{fmt_num(f["language_count"])}</span></a>\n')
-    html = head("Language Families of the World — LINGUA",
+    html = head("Largest Language Families in the World, Ranked | LINGUA",
                 "Every top-level language family and grouping in Glottolog 5.4, from "
                 "Atlantic-Congo's 1,400+ languages to families with a single survivor — plus the isolates.",
                 "/families/")
@@ -484,6 +539,17 @@ def families_hub():
 </section>
 {ad("page-top")}
 <div class="cards">{cards}</div>
+<section class="block">
+  <p class="kicker">Ranked</p>
+  <h2>The 20 largest families</h2>
+  <p class="muted" style="max-width:42em">By number of languages in Glottolog {META['glottolog_version']}.
+  Atlantic-Congo (called Niger-Congo in Ethnologue) is the largest family on Earth by this
+  measure; Indo-European, far smaller in languages, carries the most speakers.</p>
+  <div class="rows">{''.join(
+      f'<a href="/family/{c}/"><span class="r-name"><span class="rank">{i+1}</span>{esc(FAMS[c]["name"])}</span>'
+      f'<span><span class="r-n">{fmt_num(FAMS[c]["language_count"])}</span> <span class="r-m">languages · {FAMS[c]["language_count"]/N_LANG*100:.1f}% of the atlas</span></span></a>'
+      for i, c in enumerate([c for c in tops if FAMS[c]["category"] == "Family"][:20]))}</div>
+</section>
 <section class="block">
   <p class="kicker">The full tree-tops</p>
   <h2>All {fmt_num(len(tops))} families &amp; groupings</h2>
@@ -533,7 +599,7 @@ def family_pages():
                       f'<h2>{fmt_num(len(f["direct_languages"]))} languages in this branch</h2>'
                       f'<div class="cols">{lang_link_list([LANGS[c] for c in f["direct_languages"]])}</div></section>')
         macros = " · ".join(sorted(FAM_MACROS.get(code, []))) or "—"
-        html = head(f"{name} Language Family — LINGUA",
+        html = head(f"{name} Language Family — {fmt_num(f['language_count'])} Languages | LINGUA",
                     f"The {name} family: {fmt_num(f['language_count'])} languages, its branches "
                     f"and where they are spoken. Glottolog 5.4 classification on LINGUA.",
                     f"/family/{code}/")
@@ -610,6 +676,16 @@ def region_pages():
   <p class="src">Ranked by each language's worldwide speaker total — the datasets publish
   one global count per language, not a split by region. Speaker counts from Wikidata (CC0), where published.</p>
 </section>
+<section class="block">
+  <p class="kicker">Countries</p>
+  <h2>Countries of {esc(m)}, by languages</h2>
+  <div class="rows">{''.join(
+      f'<a href="/country/{country_slug(c)}/"><span class="r-name">{esc(country_display(c))}</span>'
+      f'<span><span class="r-n">{fmt_num(n)}</span> <span class="r-m">languages</span></span></a>'
+      for c, n in sorted(
+          ((c, sum(1 for r in recs if c in r["country_names"])) for c in COUNTRIES),
+          key=lambda kv: -kv[1]) if n)}</div>
+</section>
 {ad("page-bottom")}
 </div>
 """
@@ -635,9 +711,10 @@ def vanishing():
     for r in last:
         last_rows += (f'<a href="/language/{r["code"]}/"><span class="r-name">{esc(r["name"])}</span>'
                       f'<span class="r-n">{fmt_num(r["speakers"])} speakers</span></a>\n')
-    html = head("Vanishing Voices — The World's Endangered Languages | LINGUA",
-                "How many languages are endangered? Glottolog's vitality data for every "
-                "language: threatened, shifting, moribund, nearly extinct — and the 1,175 already gone.",
+    endangered_n = sum(int(counts[str(k)]) for k in (2, 3, 4, 5))
+    html = head("Endangered Languages: How Many Are Dying? | LINGUA",
+                f"{fmt_num(endangered_n)} languages are endangered and {fmt_num(int(counts['6']))} already extinct. "
+                "Glottolog vitality data for every language: threatened, shifting, moribund, nearly extinct.",
                 "/vanishing/")
     html += f"""
 <div class="wrap">
@@ -667,6 +744,7 @@ languages in the atlas carry no published assessment.</p>
   <p class="kicker">The full list</p>
   <h2>All {fmt_num(len(nearly))} nearly-extinct languages</h2>
   <div class="cols">{lang_link_list(nearly)}</div>
+  <p><a href="/extinct-languages/">The {fmt_num(int(counts['6']))} languages already extinct →</a></p>
 </section>
 {ad("page-bottom")}
 </div>
@@ -676,7 +754,7 @@ languages in the atlas carry no published assessment.</p>
 
 # ============================== SMALL PAGES ==============================
 def small_pages():
-    html = head("Compare Languages — LINGUA",
+    html = head("Compare Two Languages Side by Side — Speakers & Family | LINGUA",
                 "Put any two of the world's languages side by side: speakers, family, "
                 "region and vitality — from Glottolog and Wikidata data.", "/compare/")
     html += f"""
@@ -690,9 +768,15 @@ def small_pages():
 <div class="cmp-grid">
   <div class="cmp-col"><label>First language<input type="text" data-cmp-input="a" autocomplete="off" placeholder="e.g. Mandarin Chinese"></label>
     <div class="results" data-cmp-results="a"></div><div data-cmp-view="a"></div></div>
-  <div class="cmp-col"><label>Second language<input type="text" data-cmp-input="b" autocomplete="off" placeholder="e.g. Livonian"></label>
+  <div class="cmp-col"><label>Second language<input type="text" data-cmp-input="b" autocomplete="off" placeholder="e.g. Basque"></label>
     <div class="results" data-cmp-results="b"></div><div data-cmp-view="b"></div></div>
 </div>
+<p class="muted">Try a pairing:
+<a href="/compare/?a=mand1415&b=stan1293">Mandarin vs English</a> ·
+<a href="/compare/?a=urdu1245&b=hind1269">Urdu vs Hindi</a> ·
+<a href="/compare/?a=basq1248&b=stan1293">Basque vs English</a>.
+Your pairing lives in the address bar — copy the link to share it.</p>
+<p><button class="btn ghost small" data-cmp-share hidden>Copy link to this comparison</button></p>
 {ad("page-bottom")}
 </div>
 <script src="/assets/js/compare.js" defer></script>
@@ -712,6 +796,12 @@ def small_pages():
   the ones you are learning. Saved on this device only; no account, nothing uploaded.</p>
 </section>
 <div class="rows" data-my-list><p class="muted">Loading your collection…</p></div>
+<p data-my-actions hidden>
+  <button class="btn small" data-my-download>Download my collection (CSV)</button>
+  <button class="btn ghost small" data-my-clear>Clear collection</button>
+</p>
+<p class="src">The CSV is made on your device from your saved list — name, native name,
+family, speakers, vitality, codes and the LINGUA page for each language.</p>
 {ad("page-bottom")}
 </div>
 """
@@ -809,6 +899,21 @@ def small_pages():
          "extinct, or extinct."),
         ("Is LINGUA free? Do I need an account?",
          "Completely free, no account. Your saved languages live only in your own browser."),
+        ("What is the most spoken language in the world?",
+         "By the speaker counts Wikidata publishes, Mandarin Chinese leads, then English, "
+         "Spanish and Hindi. Counts mix native and second-language speakers differently per "
+         "source, so treat any ranking as approximate — our Most Spoken page shows the "
+         "figures and their limits plainly."),
+        ("Which country has the most languages?",
+         f"Papua New Guinea, with {fmt_num(len(COUNTRIES['Papua New Guinea']))} languages listed in Glottolog, "
+         "ahead of Indonesia and Nigeria. Every country's list is on our Countries pages."),
+        ("How many sign languages are there?",
+         f"Glottolog {META['glottolog_version']} catalogues {fmt_num(sum(1 for r in LANGS.values() if r['category'] == 'Sign Language'))} "
+         "sign languages in this atlas. They are full languages with their own families — "
+         "not signed versions of spoken languages."),
+        ("What is a language isolate?",
+         f"A language with no proven relatives — a family of one. The atlas lists "
+         f"{fmt_num(sum(1 for r in LANGS.values() if not r['family_id']))} of them, Basque among them."),
         ("Why is a language shown in a country I did not expect?",
          "Glottolog lists every country where a language is spoken, including diaspora communities — "
          "a language's homeland point is the single coordinate Glottolog assigns it."),
@@ -867,12 +972,294 @@ def small_pages():
     html += foot()
     write("404.html", html)
 
+
+# ============================== QUERY PAGES (11 Dec 2026) ==============================
+# Built for the questions people actually search — most spoken languages,
+# languages by country, extinct / sign languages, isolates — answered
+# only from the baked dataset, with its limits stated on the page.
+def _ranked_rows(items):
+    """items: [(href, name, right_html)] -> numbered rows."""
+    return "".join(
+        f'<a href="{href}"><span class="r-name"><span class="rank">{i+1}</span>{esc(name)}</span>'
+        f'<span>{right}</span></a>\n'
+        for i, (href, name, right) in enumerate(items))
+
+def countries_pages():
+    ranked = sorted(COUNTRIES.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    top_png = len(COUNTRIES["Papua New Guinea"])
+    rows = _ranked_rows([
+        (f"/country/{country_slug(c)}/", country_display(c),
+         f'<span class="r-n">{fmt_num(len(recs))}</span> <span class="r-m">languages</span>')
+        for c, recs in ranked])
+    schema = {"@context": "https://schema.org", "@type": "ItemList",
+              "name": "Countries ranked by number of languages",
+              "numberOfItems": len(ranked),
+              "itemListElement": [{"@type": "ListItem", "position": i + 1,
+                                   "name": country_display(c),
+                                   "url": f"{BASE}/country/{country_slug(c)}/"}
+                                  for i, (c, _) in enumerate(ranked[:20])]}
+    html = head("Which Country Has the Most Languages? All 244 Ranked | LINGUA",
+                f"Papua New Guinea has the most languages ({fmt_num(top_png)}), then Indonesia and Nigeria. "
+                f"Every one of the {fmt_num(len(ranked))} countries ranked, with its full language list.",
+                "/countries/", extra_schema=schema)
+    html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker">Languages by country</p>
+  <h1>Which country has the <em>most languages?</em></h1>
+  <p class="lede">Papua New Guinea — {fmt_num(top_png)} languages in Glottolog {META['glottolog_version']},
+  more than any other country on Earth. Here is every country in the atlas, ranked.
+  A language spoken in several countries counts in each one, the way Glottolog lists it.</p>
+</section>
+{ad("page-top")}
+<div class="rows">{rows}</div>
+<p class="src">Counts are languages Glottolog lists as spoken in each country — spoken,
+signed, pidgin and ancient alike, each labelled on its own page. They are not a census
+of mother tongues.</p>
+{ad("page-bottom")}
+</div>
+"""
+    html += foot()
+    page("/countries/", html)
+
+    for official, recs in COUNTRIES.items():
+        disp = country_display(official)
+        slug = country_slug(official)
+        recs_sorted = sorted(recs, key=lambda r: r["name"])
+        endangered = sum(1 for r in recs if r["aes"] and 2 <= r["aes"] <= 5)
+        extinct = sum(1 for r in recs if r["aes"] == 6)
+        fam_count = defaultdict(int)
+        for r in recs:
+            if r["family_id"]:
+                fam_count[r["family_id"]] += 1
+        top_fams = sorted(fam_count.items(), key=lambda kv: -kv[1])[:8]
+        cards = "".join(
+            f'<a class="card" href="/family/{c}/"><div class="c-top">'
+            f'<span class="c-name"><span class="swatch" style="background:{hue_css(c)}"></span>{esc(fam_name(c))}</span>'
+            f'<span class="c-n">{fmt_num(n)}</span></div>'
+            f'<div class="c-meta">languages in {esc(disp)}</div></a>\n'
+            for c, n in top_fams)
+        spoken = sorted([r for r in recs if r.get("speakers")],
+                        key=lambda r: -r["speakers"])[:10]
+        spk = _ranked_rows([
+            (f"/language/{r['code']}/", r["name"],
+             f'<span class="r-n">{fmt_speakers(r["speakers"])}</span> <span class="r-m">speakers worldwide</span>')
+            for r in spoken])
+        official_note = (f' <span class="muted">(listed as {esc(official)} in the data)</span>'
+                         if disp != official else "")
+        crumbs = [(BASE + "/", "LINGUA"), (BASE + "/countries/", "Countries"),
+                  (f"{BASE}/country/{slug}/", disp)]
+        schema = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+                  "itemListElement": [{"@type": "ListItem", "position": i + 1,
+                                       "name": n, "item": u} for i, (u, n) in enumerate(crumbs)]}
+        ctitle = (f"Languages of {disp} — How Many Are Spoken There? | LINGUA"
+                  if len(disp) <= 26 else f"Languages of {disp} | LINGUA")
+        html = head(ctitle,
+                    f"{fmt_num(len(recs))} languages are spoken in {disp}: the full list with families, "
+                    f"vitality and speaker counts where published. Glottolog {META['glottolog_version']} data.",
+                    f"/country/{slug}/", extra_schema=schema)
+        html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker"><a href="/countries/">Languages by country</a></p>
+  <h1>Languages of <em>{esc(disp)}</em></h1>
+  <p class="lede">{fmt_num(len(recs))} languages are listed as spoken in {esc(disp)}{official_note} —
+  {fmt_num(endangered)} of them endangered{(' and ' + fmt_num(extinct) + ' already extinct') if extinct else ''}.
+  Every one, with its family and its story:</p>
+</section>
+{ad("page-top")}
+"""
+        if cards:
+            html += f'<div class="cards">{cards}</div>'
+        if spk:
+            html += f"""
+<section class="block">
+  <p class="kicker">Most spoken</p>
+  <h2>The biggest voices of {esc(disp)}</h2>
+  <div class="rows">{spk}</div>
+  <p class="src">Ranked by each language's worldwide speaker total — the datasets publish
+  one global count per language, not a split by country. Speaker counts from Wikidata (CC0), where published.</p>
+</section>"""
+        html += f"""
+<section class="block">
+  <p class="kicker">The full list</p>
+  <h2>All {fmt_num(len(recs))} languages of {esc(disp)}</h2>
+  <div class="cols">{lang_link_list(recs_sorted)}</div>
+</section>
+{ad("page-bottom")}
+</div>
+"""
+        html += foot()
+        page(f"/country/{slug}/", html)
+
+def most_spoken_page():
+    ranked = sorted([r for r in LANGS.values() if r.get("speakers")],
+                    key=lambda r: -r["speakers"])
+    top = ranked[:100]
+    rows = _ranked_rows([
+        (f"/language/{r['code']}/", r["name"] + (f" · {r['native']}" if r.get("native") else ""),
+         f'<span class="r-n">{fmt_speakers(r["speakers"])}</span> <span class="r-m">speakers</span>')
+        for r in top])
+    schema = {"@context": "https://schema.org", "@type": "ItemList",
+              "name": "Most spoken languages in the world",
+              "numberOfItems": len(top),
+              "itemListElement": [{"@type": "ListItem", "position": i + 1,
+                                   "name": r["name"],
+                                   "url": f"{BASE}/language/{r['code']}/"}
+                                  for i, r in enumerate(top[:20])]}
+    html = head("Most Spoken Languages in the World, Ranked | LINGUA",
+                "Mandarin Chinese, English, Spanish, Hindi — the 100 most spoken languages "
+                "ranked by published speaker counts, with the limits of the data stated plainly.",
+                "/most-spoken/", extra_schema=schema)
+    html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker">Most spoken</p>
+  <h1>The world's most spoken <em>languages</em></h1>
+  <p class="lede">Mandarin Chinese leads with {fmt_speakers(top[0]['speakers'])} speakers in the
+  published counts, English second. The top 100, ranked:</p>
+</section>
+{ad("page-top")}
+<div class="rows">{rows}</div>
+<section class="block prose">
+  <h2>Read this ranking honestly</h2>
+  <p>Speaker counts exist in open data for only {fmt_num(len(ranked))} of the atlas's
+  {fmt_num(N_LANG)} languages — the rest are mostly small languages, so the top of the
+  ranking is sound even though the tail is uncounted. The counts themselves come from
+  Wikidata (CC0), compiled from censuses and surveys of different years, and they do not
+  separate native from second-language speakers the same way for every language. That is
+  why English — learned by hundreds of millions as a second language — and Mandarin can
+  swap places depending on who counts and how. We show the published figure for each
+  language on its own page, and nothing where nothing is published.</p>
+  <p><a href="/compare/?a=mand1415&b=stan1293">Compare Mandarin and English side by side →</a></p>
+</section>
+{ad("page-bottom")}
+</div>
+"""
+    html += foot()
+    page("/most-spoken/", html)
+
+def extinct_page():
+    recs = sorted([r for r in LANGS.values() if r["aes"] == 6], key=lambda r: r["name"])
+    by_macro = defaultdict(int)
+    for r in recs:
+        for m in r["macro"]:
+            by_macro[m] += 1
+    region_rows = "".join(
+        f'<a href="/region/{m.lower().replace(" ", "-")}/"><span class="r-name">{esc(m)}</span>'
+        f'<span><span class="r-n">{fmt_num(by_macro[m])}</span> <span class="r-m">extinct languages</span></span></a>\n'
+        for m in MACROS if by_macro[m])
+    html = head(f"Extinct Languages — The {fmt_num(len(recs))} Already Gone | LINGUA",
+                f"{fmt_num(len(recs))} languages in the record are extinct — no known speakers remain. "
+                "The full list, by region, from Glottolog vitality data.",
+                "/extinct-languages/")
+    html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker">Extinct languages</p>
+  <h1>{fmt_num(len(recs))} lights <em>already out</em></h1>
+  <p class="lede">These languages are rated extinct in Glottolog {META['glottolog_version']} —
+  no known speakers remain. Some left books, inscriptions and recordings; some left only
+  a name in a catalogue. All of them were somebody's mother tongue.</p>
+</section>
+{ad("page-top")}
+<section class="block">
+  <p class="kicker">Where they fell silent</p>
+  <h2>Extinct languages by region</h2>
+  <div class="rows">{region_rows}</div>
+  <p><a href="/vanishing/">The {fmt_num(sum(META['aes_counts'][str(k)] for k in (2,3,4,5)))} languages still endangered →</a></p>
+</section>
+<section class="block">
+  <p class="kicker">The full list</p>
+  <h2>All {fmt_num(len(recs))} extinct languages</h2>
+  <div class="cols">{lang_link_list(recs)}</div>
+</section>
+{ad("page-bottom")}
+</div>
+"""
+    html += foot()
+    page("/extinct-languages/", html)
+
+def sign_page():
+    recs = sorted([r for r in LANGS.values() if r["category"] == "Sign Language"],
+                  key=lambda r: r["name"])
+    endangered = sum(1 for r in recs if r["aes"] and 2 <= r["aes"] <= 5)
+    fam_count = defaultdict(int)
+    for r in recs:
+        if r["family_id"]:
+            fam_count[r["family_id"]] += 1
+    top_fams = sorted(fam_count.items(), key=lambda kv: -kv[1])[:8]
+    cards = "".join(
+        f'<a class="card" href="/family/{c}/"><div class="c-top">'
+        f'<span class="c-name"><span class="swatch" style="background:{hue_css(c)}"></span>{esc(fam_name(c))}</span>'
+        f'<span class="c-n">{fmt_num(n)}</span></div>'
+        f'<div class="c-meta">sign languages</div></a>\n'
+        for c, n in top_fams)
+    html = head(f"Sign Languages of the World — All {fmt_num(len(recs))} | LINGUA",
+                f"How many sign languages are there? Glottolog catalogues {fmt_num(len(recs))} in this atlas — "
+                "full languages with their own families, not signed versions of spoken ones.",
+                "/sign-languages/")
+    html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker">Sign languages</p>
+  <h1>Seen, not heard — <em>{fmt_num(len(recs))} languages</em></h1>
+  <p class="lede">Sign languages are full languages, with grammar, history and families
+  of their own — not gestures for spoken words. Glottolog {META['glottolog_version']} catalogues
+  {fmt_num(len(recs))} of them here, {fmt_num(endangered)} rated endangered.</p>
+</section>
+{ad("page-top")}
+<div class="cards">{cards}</div>
+<section class="block">
+  <p class="kicker">The full list</p>
+  <h2>All {fmt_num(len(recs))} sign languages</h2>
+  <div class="cols">{lang_link_list(recs)}</div>
+</section>
+{ad("page-bottom")}
+</div>
+"""
+    html += foot()
+    page("/sign-languages/", html)
+
+def isolates_page():
+    recs = sorted([r for r in LANGS.values() if not r["family_id"]],
+                  key=lambda r: r["name"])
+    endangered = sum(1 for r in recs if r["aes"] and 2 <= r["aes"] <= 5)
+    extinct = sum(1 for r in recs if r["aes"] == 6)
+    html = head(f"Language Isolates — {fmt_num(len(recs))} Languages With No Relatives | LINGUA",
+                f"Basque is the famous one. All {fmt_num(len(recs))} language isolates — languages with no proven "
+                "relatives anywhere on Earth — listed from Glottolog data.",
+                "/language-isolates/")
+    html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker">Language isolates</p>
+  <h1>Families of <em>one</em></h1>
+  <p class="lede">A language isolate has no proven relatives — no parent family, no sister
+  languages, nothing else on Earth it is known to descend with. Basque is the famous
+  example; the atlas lists {fmt_num(len(recs))} in all, {fmt_num(endangered)} endangered
+  and {fmt_num(extinct)} already extinct. When an isolate dies, a whole branch of human
+  speech dies with it.</p>
+</section>
+{ad("page-top")}
+<section class="block">
+  <p class="kicker">The full list</p>
+  <h2>All {fmt_num(len(recs))} language isolates</h2>
+  <div class="cols">{lang_link_list(recs)}</div>
+  <p><a href="/families/">The families everyone else belongs to →</a></p>
+</section>
+{ad("page-bottom")}
+</div>
+"""
+    html += foot()
+    page("/language-isolates/", html)
+
 # ============================== SITEMAP / ROBOTS ==============================
 def sitemap_robots():
     body = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in URLS:
-        body.append(f"<url><loc>{u}</loc></url>")
+        body.append(f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>")
     body.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(body))
@@ -900,6 +1287,12 @@ if __name__ == "__main__":
     region_pages()
     print("regions ok")
     vanishing()
+    countries_pages()
+    print("countries ok:", len(COUNTRIES))
+    most_spoken_page()
+    extinct_page()
+    sign_page()
+    isolates_page()
     small_pages()
     print("small pages ok")
     sitemap_robots()

@@ -50,7 +50,7 @@ ok(meta.top_family_count === 245, `top_family_count is the true 245 (got ${meta.
 
 /* ---- 2. hub + sitemap ---- */
 const hub = read("languages/index.html");
-ok(hub.includes("<title>All Languages A–Z — LINGUA</title>"), "languages hub is the A–Z index, not a letter page");
+ok(/<title>List of All [\d,]+ Languages A–Z \| LINGUA<\/title>/.test(hub), "languages hub is the A–Z index, not a letter page (retitled 11 Dec)");
 ok(hub.includes('href="/languages/symbols/"'), "hub links the symbols letter page");
 ok(exists("languages/symbols/index.html"), "symbols letter page exists");
 const sym = read("languages/symbols/index.html");

@@ -171,6 +171,30 @@
     paint();
   });
 
+  /* collection CSV: built on-device from the saved list, exactly the
+     rows the visitor saved — nothing added, nothing sent anywhere. */
+  var AES_LABEL = { 1: "Not endangered", 2: "Threatened", 3: "Shifting",
+                    4: "Moribund", 5: "Nearly extinct", 6: "Extinct" };
+  function csvCell(v) {
+    v = String(v == null ? "" : v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  window.LINGUA_collectionCSV = function (rs, saved) {
+    var byCode = {};
+    rs.forEach(function (r) { byCode[r[0]] = r; });
+    var lines = ["name,native_name,family,speakers,vitality,iso_639_3,glottocode,lingua_page"];
+    saved.forEach(function (code) {
+      var r = byCode[code];
+      if (!r) return;
+      lines.push([r[1], r[9] || "", famName(r[5]) || "Language isolate",
+                  r[8] || "", r[7] ? AES_LABEL[r[7]] : "Not assessed",
+                  r[2] || "", r[0],
+                  "https://lingua-5bq.pages.dev/language/" + r[0] + "/"]
+                 .map(csvCell).join(","));
+    });
+    return lines.join("\n") + "\n";
+  };
+
   /* My Languages page */
   var mine = document.querySelector("[data-my-list]");
   if (mine) {
@@ -188,6 +212,27 @@
         var byCode = {};
         rs.forEach(function (r) { byCode[r[0]] = r; });
         mine.innerHTML = "";
+        var actions = document.querySelector("[data-my-actions]");
+        if (actions) actions.hidden = false;
+        var dl = document.querySelector("[data-my-download]");
+        if (dl) dl.addEventListener("click", function () {
+          var csv = window.LINGUA_collectionCSV(rs, getSaved());
+          var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "my-languages-lingua.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          if (window.noteGenuineDownload) window.noteGenuineDownload();
+        });
+        var clear = document.querySelector("[data-my-clear]");
+        if (clear) clear.addEventListener("click", function () {
+          if (!window.confirm("Clear your saved collection on this device?")) return;
+          setSaved([]);
+          window.location.reload();
+        });
         saved.forEach(function (code) {
           var r = byCode[code];
           if (!r) return;
