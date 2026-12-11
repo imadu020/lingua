@@ -93,3 +93,15 @@ are there; what is a language isolate — Basque explained.)
   unpublished in open data — pages say so; not fixable by assertion.
 - Rendered-device mobile pass + Imad's verdict remain the acceptance
   tests. Rank #1 is the aim, never promised.
+
+## Ship record
+- Commit `b5ad5ca8a` pushed to origin/main (ls-remote verified
+  b5ad5ca8adb8aea36d3e355a8b36402b04fc2e43). Cloudflare Pages deployed;
+  live-verified 200 with new titles/content on home, /countries/,
+  /country/pakistan/ ("83 languages are listed as spoken in Pakistan"),
+  /country/papua-new-guinea/, /most-spoken/, /extinct-languages/,
+  /sign-languages/, /language-isolates/, /families/, /compare/,
+  /language/urdu1245/, /vanishing/, /my-languages/; live sitemap
+  carries 13,419 URLs.
+- IndexNow: all 13,419 sitemap URLs submitted in 4 batches
+  (254 new/hub first) → HTTP 200 on every batch.
