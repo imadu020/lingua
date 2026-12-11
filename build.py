@@ -814,7 +814,7 @@ family, speakers, vitality, codes and the LINGUA page for each language.</p>
     html += f"""
 <div class="wrap"><section class="block prose">
   <p class="kicker">About</p>
-  <h2>One species, {fmt_num(N_LANG)} ways to say the world</h2>
+  <h1>One species, {fmt_num(N_LANG)} ways to say the world</h1>
   <p>There are more than eight thousand languages in the record of our species, and almost
   nobody can <i>see</i> them. LINGUA exists to make them visible: one dark globe, lit by
   languages — each point of light a real homeland, a real family tree, a real community
@@ -845,7 +845,7 @@ family, speakers, vitality, codes and the LINGUA page for each language.</p>
     html += f"""
 <div class="wrap"><section class="block prose">
   <p class="kicker">Data sources</p>
-  <h2>Where every fact on this site comes from</h2>
+  <h1>Where every fact on this site comes from</h1>
   <h3>Glottolog {META['glottolog_version']} — the backbone</h3>
   <p>Hammarström, Harald &amp; Forkel, Robert &amp; Haspelmath, Martin &amp; Bank, Sebastian. 2026.
   <i>Glottolog {META['glottolog_version']}</i>. Leipzig: Max Planck Institute for Evolutionary
@@ -927,7 +927,7 @@ family, speakers, vitality, codes and the LINGUA page for each language.</p>
     html += f"""
 <div class="wrap"><section class="block prose">
   <p class="kicker">FAQ</p>
-  <h2>Questions, answered plainly</h2>
+  <h1>Questions, answered plainly</h1>
   {faq_items}
 </section>
 {ad("page-bottom")}
@@ -941,7 +941,7 @@ family, speakers, vitality, codes and the LINGUA page for each language.</p>
     html += f"""
 <div class="wrap"><section class="block prose">
   <p class="kicker">Privacy</p>
-  <h2>Plain words, no fine print tricks</h2>
+  <h1>Plain words, no fine print tricks</h1>
   <p><b>No accounts.</b> LINGUA has no sign-up and collects no names, emails or passwords.</p>
   <p><b>Your collection stays yours.</b> “My Languages” is stored in your own browser
   (localStorage). It is never sent to us or anyone else, and deleting your browser data deletes it.</p>
