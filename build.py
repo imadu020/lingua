@@ -130,6 +130,7 @@ def head(title, desc, path, extra_schema=None, og_type="website"):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="theme-color" content="#05070A">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
