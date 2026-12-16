@@ -33,12 +33,12 @@ FOOT = """<footer class="site-foot">
 CSS = """<style>
 .pron{max-width:860px;margin:0 auto;padding:2rem 20px 3rem}
 .pron h1{font-size:clamp(2rem,6vw,3.4rem)}
-.pron .big{font-size:clamp(2.4rem,9vw,4.6rem);font-weight:340;letter-spacing:-.02em;line-height:1.05;margin:.4rem 0}
-.pron .respell{font-size:clamp(1.3rem,4.5vw,2rem);color:var(--gold);font-weight:600}
+.pron .big{font-size:clamp(3rem,11vw,5.2rem);font-weight:750;letter-spacing:-.02em;line-height:1.05;margin:.4rem 0}
+.pron .respell{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--gold);font-weight:800}
 .pron .ipa{font-size:1.15rem;color:var(--muted)}
 .pron .card{background:var(--s1);border:1px solid var(--line);border-radius:var(--rad);padding:1.4rem 1.2rem;margin:1.2rem 0}
-.pron .btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
-.pron button{background:var(--gold);color:var(--gold-ink);border:0;border-radius:999px;padding:.8rem 1.3rem;font-size:1rem;font-weight:650;cursor:pointer;min-height:48px}
+.pron .btns{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+.pron button{background:var(--gold);color:var(--gold-ink);border:0;border-radius:14px;padding:.8rem 1.3rem;font-size:1.05rem;font-weight:800;cursor:pointer;min-height:56px}
 .pron button.alt{background:var(--s3);color:var(--text);border:1px solid var(--line2)}
 .pron button:active{transform:scale(.97)}
 .pron .urdu{font-size:1.15rem}.pron .urdu b{color:var(--gold)}

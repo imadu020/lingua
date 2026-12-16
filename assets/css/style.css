@@ -205,3 +205,28 @@ table.facts td .big{font-size:1.7rem;font-weight:300;letter-spacing:-.02em}
 @media print{.ad-slot{display:none!important}}
 .ad-slot{display:block}
 .ad-slot.filled[data-slot="in-content"]{min-height:0}
+
+/* === Design rebuild 16 Dec 2026 (batch 5) — subject-first, tool in first screen === */
+.hero{padding-top:26px}
+.kicker{letter-spacing:.02em;text-transform:none;font-size:15px;font-weight:700}
+.hero h1{font-size:clamp(2.4rem,7vw,4rem);line-height:1.02}
+.lede{font-size:19px;line-height:1.5;max-width:34em}
+.searchbox input{font-size:18px;padding:16px 18px;border:2px solid var(--gold);border-radius:14px;width:100%}
+.hero .btn{min-height:54px;font-size:17px;font-weight:800;padding:14px 22px}
+main article.pron{padding-top:1.2rem}
+main article.pron .big{font-size:clamp(3rem,11vw,5.2rem);font-weight:750}
+main article.pron .respell{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:800}
+main article.pron .btns{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+main article.pron button{min-height:56px;font-size:1.05rem;font-weight:800;border-radius:14px}
+main article.pron .card{border-radius:14px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:760px){
+  .hero .btn{display:block;width:100%;text-align:center;margin:0 0 10px}
+}
+
+@media(max-width:760px){
+  .head-in{flex-wrap:nowrap;gap:10px;padding-top:8px;padding-bottom:8px}
+  .head-in nav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:auto}
+  .head-in nav::-webkit-scrollbar{display:none}
+  .head-in nav a{white-space:nowrap;padding:8px 9px}
+}
