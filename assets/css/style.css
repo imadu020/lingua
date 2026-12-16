@@ -195,3 +195,13 @@ table.facts td .big{font-size:1.7rem;font-weight:300;letter-spacing:-.02em}
 .rank{display:inline-block;min-width:2.2em;color:var(--gold);font-weight:300;
   font-size:1.15rem;letter-spacing:-.02em}
 .rows .r-name{font-weight:550}
+
+/* Ads fix 16 Dec 2026: label only on actual fill; 728 leader never loads
+   on phones (loader viewport-gates display:none slots). */
+.ad-slot .ad-label{display:none}
+.ad-slot.filled .ad-label{display:block}
+.ad-slot .ad-body{display:flex;justify-content:center;overflow:hidden;max-width:100%}
+@media (max-width:760px){.ad-slot.leader-slot,.ad-slot.leader,.ad-slot[data-slot="page-top"],.ad-slot[data-ad-slot="page-top"],.ad-slot[data-slot="home-top"],.ad-slot[data-slot="leader"]{display:none!important}}
+@media print{.ad-slot{display:none!important}}
+.ad-slot{display:block}
+.ad-slot.filled[data-slot="in-content"]{min-height:0}
