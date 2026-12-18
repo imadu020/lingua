@@ -152,7 +152,10 @@ def head(title, desc, path, extra_schema=None, og_type="website"):
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=rounded18b3">
 {schema_html}
 </head>
 <body>
@@ -232,7 +235,7 @@ def home():
 <div class="wrap">
 <section class="hero">
   <p class="kicker">Free · No sign-up · Real Glottolog data</p>
-  <h1>Hear the Earth <em>speak.</em></h1>
+  <h1>8,243 languages of the world</h1>
   <p class="lede">One living atlas of every language on Earth — {fmt_num(N_LANG)} languages,
   each a point of light in its real homeland. Turn the planet. Find yours.</p>
   <div class="searchbox">
