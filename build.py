@@ -180,7 +180,7 @@ def foot(fam_map_js=False):
     <div class="f-brand"><img src="/assets/img/logo.svg" alt="" width="24" height="24">LINGUA</div>
     <p>{esc(DISCLAIMER)}</p>
     <nav>{''.join(f'<a href="{u}">{n}</a>' for n, u in NAV)}
-    <a href="/extinct-languages/">Extinct Languages</a><a href="/sign-languages/">Sign Languages</a><a href="/language-isolates/">Language Isolates</a><a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
+    <a href="/extinct-languages/">Extinct Languages</a><a href="/sign-languages/">Sign Languages</a><a href="/language-isolates/">Language Isolates</a><a href="/how-long-to-learn-a-language/">How Long to Learn</a><a href="/how-many-words-to-be-conversational/">Words to Be Conversational</a><a href="/data-sources/">Data Sources</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="https://araplhn.org/4/fb34469a1d9cdc5d8ba2d7856a185262" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
     <p class="small">Part of the WebMint family of free tools · Sibling atlases:
     <a href="https://far-worlds.pages.dev">FarWorlds</a> ·
     <a href="https://quakelive.pages.dev">QuakeLive</a></p>
@@ -293,7 +293,22 @@ def home():
     <a class="card" href="/vanishing/"><div class="c-top"><span class="c-name">Endangered languages</span><span class="c-n">{fmt_num(endangered)}</span></div><div class="c-meta">threatened to nearly extinct — and {fmt_num(META["aes_counts"]["6"])} already gone</div></a>
     <a class="card" href="/sign-languages/"><div class="c-top"><span class="c-name">Sign languages</span><span class="c-n">{fmt_num(sum(1 for r in LANGS.values() if r["category"] == "Sign Language"))}</span></div><div class="c-meta">full languages, with families of their own</div></a>
     <a class="card" href="/language-isolates/"><div class="c-top"><span class="c-name">Language isolates</span><span class="c-n">{fmt_num(sum(1 for r in LANGS.values() if not r["family_id"]))}</span></div><div class="c-meta">no known relatives anywhere on Earth — Basque is one</div></a>
+    <a class="card" href="/how-long-to-learn-a-language/"><div class="c-top"><span class="c-name">How long to learn a language?</span><span class="c-n">552–2,200h</span></div><div class="c-meta">real FSI hours by language, turned into your timeline at your minutes a day</div></a>
+    <a class="card" href="/how-many-words-to-be-conversational/"><div class="c-top"><span class="c-name">Words to be conversational</span><span class="c-n">~1,000</span></div><div class="c-meta">the most common thousand covers most everyday speech — landmarks and pace maths</div></a>
   </div>
+</section>
+<section class="block prose">
+  <p class="kicker">Answer in 10 seconds</p>
+  <h2>Learning a language? Start with the real numbers</h2>
+  <h3>How many words do I need to be conversational?</h3>
+  <p>About 1,000 common words cover roughly 85% of everyday speech; 3,000 words reach about 95%
+  and comfortable conversation. <a href="/how-many-words-to-be-conversational/">The landmarks →</a></p>
+  <h3>How long does it take to learn a language?</h3>
+  <p>552–690 FSI class hours for Spanish or French, 2,200 for Japanese or Arabic — conversation
+  far earlier. <a href="/how-long-to-learn-a-language/">Your timeline calculator →</a></p>
+  <h3>Is 15 minutes a day enough?</h3>
+  <p>Yes, if it is daily and active — recall and speaking, not passive scrolling. Consistency
+  beats occasional marathons.</p>
 </section>
 {ad("page-bottom")}
 </div>
@@ -1257,12 +1272,219 @@ def isolates_page():
     html += foot()
     page("/language-isolates/", html)
 
+# ================= LEARN-TIME + WORDS PAGES (19 Dec 2026 slot) =================
+# FSI categories (US Dept of State, checked via live SERP 19 Dec 2026):
+# class hours to ILR 3 for English speakers; a typical FSI week is
+# 23h class + 17h self-study, so total effort = weeks x 40.
+FSI = [
+ ("Category I — close to English", 24, [
+   ("Danish","dani1285"),("Dutch","dutc1256"),("Italian","ital1282"),
+   ("Norwegian","norw1258"),("Portuguese","port1283"),("Romanian","roma1327"),
+   ("Swedish","swed1254")]),
+ ("Category I — close to English", 30, [
+   ("French","stan1290"),("Spanish","stan1288")]),
+ ("Category II — significant differences", 36, [
+   ("German","stan1295"),("Indonesian",None),("Malay",None),
+   ("Swahili","swah1253"),("Haitian Creole",None)]),
+ ("Category III — hard languages", 44, [
+   ("Russian","russ1263"),("Polish","poli1260"),("Turkish","nucl1301"),
+   ("Hindi","hind1269"),("Urdu","urdu1245"),("Bengali","beng1280"),
+   ("Thai","thai1261"),("Vietnamese","viet1252"),("Ukrainian","ukra1253"),
+   ("Czech","czec1258"),("Finnish","finn1318"),("Hungarian","hung1274"),
+   ("Tamil","tami1289"),("Telugu","telu1262"),("Greek",None),("Hebrew",None)]),
+ ("Category IV — exceptionally difficult for English speakers", 88, [
+   ("Arabic",None),("Mandarin Chinese","mand1415"),("Cantonese",None),
+   ("Japanese","nucl1643"),("Korean","kore1280")]),
+]
+
+def learn_time_page():
+    opts = ""
+    rows = ""
+    for cat, weeks, langs in FSI:
+        class_h = 2200 if weeks == 88 else weeks * 23
+        total_h = weeks * 40
+        for name, code in langs:
+            opts += f'<option value="{total_h}|{class_h}|{esc(cat)}|{code or ""}">{esc(name)} — {esc(cat.split(" —")[0])}, about {weeks} FSI weeks</option>'
+            link = f'<a href="/language/{code}/">{esc(name)}</a>' if code else esc(name)
+            sp = ""
+            if code and LANGS.get(code, {}).get("speakers"):
+                sp = fmt_speakers(LANGS[code]["speakers"]) + " speakers in this atlas"
+            rows += (f"<tr><th>{link}</th><td>{esc(cat)}</td><td>{weeks} weeks · "
+                     f"{fmt_num(class_h)} class hours · about {fmt_num(total_h)} hours with self-study</td>"
+                     f"<td>{esc(sp)}</td></tr>")
+    faqs = [
+        ("How long does it take to learn a language?",
+         "For an English speaker aiming at professional working proficiency (ILR 3), the US Foreign Service Institute budgets 24–30 weeks of full-time training for languages close to English like Spanish and French, about 36 weeks for German, about 44 weeks for Russian, Hindi or Turkish, and 88 weeks for Arabic, Mandarin, Japanese and Korean. A typical FSI week is 23 hours in class plus 17 hours of self-study, so total effort runs from roughly 960 to 3,520 hours. Conversational ability comes much earlier — roughly the first quarter to half of that road."),
+        ("Is 15 or 20 minutes a day enough to learn a language?",
+         "Yes, if it is daily and active — recall, speaking and listening, not passive scrolling. At 20 minutes a day you bank about 122 hours a year: enough to reach basic conversation in a Category I language in roughly two years, and real progress in any language. Consistency beats occasional marathons because memory decays between sessions."),
+        ("How many new words should I learn per day?",
+         "10–20 a day is sustainable for most people with spaced repetition; more creates a review backlog that kills the habit. At 10 a day you reach the 1,000 most common words in about three months and 3,000 in about ten months."),
+        ("Does the FSI time apply if English is not my first language?",
+         "Not directly. The categories measure distance from English, not how hard a language is in itself. If your first language is close to your target — Urdu to Hindi, Spanish to Portuguese — your road is far shorter than any table here."),
+    ]
+    schema = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    faq_items = "".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in faqs)
+    html = head("How Long Does It Take to Learn a Language? FSI Hours Calculator | LINGUA",
+                "Real FSI training hours by language — Spanish 690 class hours, Japanese 2,200 — turned into your timeline at your minutes per day. Free calculator, no sign-up.",
+                "/how-long-to-learn-a-language/", extra_schema=schema)
+    html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker">Answer in 10 seconds</p>
+  <h1>How long does it take to learn a language?</h1>
+  <p class="lede">To professional level, the US Foreign Service Institute budgets
+  <strong>552–690 class hours</strong> for languages close to English (Spanish, French, Italian),
+  <strong>828</strong> for German, <strong>1,012</strong> for Russian, Hindi and Turkish, and
+  <strong>2,200</strong> for Arabic, Mandarin, Japanese and Korean — plus self-study on top.
+  Conversation comes far earlier. Pick your language and your minutes a day:</p>
+</section>
+{ad("page-top")}
+<section class="block prose" style="max-width:52em">
+  <p><label>Language<br><select id="lt-lang" style="width:100%;padding:12px;border-radius:10px">{opts}</select></label></p>
+  <p><label>Minutes a day: <strong id="lt-min-out">30</strong><br>
+  <input type="range" id="lt-min" min="5" max="240" step="5" value="30" style="width:100%"></label></p>
+  <p><label>Days a week: <strong id="lt-days-out">6</strong><br>
+  <input type="range" id="lt-days" min="1" max="7" step="1" value="6" style="width:100%"></label></p>
+  <p><label>Goal<br><select id="lt-goal" style="width:100%;padding:12px;border-radius:10px">
+    <option value="0.25">Basic conversation (roughly the first quarter of the road)</option>
+    <option value="0.5" selected>Comfortable everyday fluency (roughly half)</option>
+    <option value="1">Professional working proficiency — the full FSI figure</option>
+  </select></label></p>
+  <div class="statband"><div class="stat"><div class="n gold" id="lt-result">—</div>
+  <div class="l" id="lt-detail">your timeline</div></div></div>
+  <p><button class="btn ghost small" id="lt-copy" type="button">Copy my plan</button>
+     <button class="btn ghost small" type="button" onclick="window.print()">Print</button></p>
+  <p class="src">Honest limits: FSI hours describe English speakers in full-time classes aiming at
+  professional proficiency (ILR 3). The goal fractions are rough planning estimates, not FSI figures.
+  Your distance from the language matters more than any table — see each language in this atlas for
+  its family and speakers. Free · No sign-up · Runs on your device.</p>
+</section>
+{ad("in-content")}
+<section class="block">
+  <h2>Every FSI language, with its atlas facts</h2>
+  <table class="facts">{rows}</table>
+  <p class="muted">Speaker counts are the published Wikidata figures in this atlas — where none is
+  published, the cell stays empty rather than guessed. How many words you need along the way:
+  <a href="/how-many-words-to-be-conversational/">1,000 words ≈ 85% of everyday speech</a>.</p>
+</section>
+<section class="block prose"><h2>Questions, answered plainly</h2>{faq_items}</section>
+{ad("page-bottom")}
+</div>
+<script>
+(function(){{
+ var lang=document.getElementById('lt-lang'),min=document.getElementById('lt-min'),
+ days=document.getElementById('lt-days'),goal=document.getElementById('lt-goal'),
+ out=document.getElementById('lt-result'),det=document.getElementById('lt-detail');
+ function fmt(m){{ if(m<1) return Math.max(1,Math.round(m*4.33))+' weeks';
+   if(m<24) return (Math.round(m*10)/10)+' months';
+   return (Math.round(m/12*10)/10)+' years'; }}
+ function calc(){{
+  document.getElementById('lt-min-out').textContent=min.value;
+  document.getElementById('lt-days-out').textContent=days.value;
+  var p=lang.value.split('|'),total=+p[0],frac=+goal.value;
+  var hours=total*frac, perWeek=(+min.value)*(+days.value)/60;
+  var months=hours/perWeek/4.33;
+  var finish=new Date(Date.now()+months*30.44*864e5);
+  out.textContent='About '+fmt(months);
+  det.textContent=Math.round(hours).toLocaleString()+' hours of study at '+min.value+
+   ' min × '+days.value+' days a week — finishing around '+
+   finish.toLocaleDateString(undefined,{{month:'long',year:'numeric'}})+
+   '. Full FSI road: '+total.toLocaleString()+' hours incl. self-study ('+p[1]+' class hours).';
+ }}
+ [lang,min,days,goal].forEach(function(el){{el.addEventListener('input',calc);}});
+ document.getElementById('lt-copy').addEventListener('click',function(){{
+  var t=lang.options[lang.selectedIndex].text+' — '+out.textContent+'. '+det.textContent+
+   ' Plan made free at lingua-5bq.pages.dev/how-long-to-learn-a-language/';
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+  this.textContent='Copied ✓'; }});
+ calc();
+}})();
+</script>
+"""
+    html += foot()
+    page("/how-long-to-learn-a-language/", html)
+
+def words_page():
+    # Integrated into the generator 19 Dec 2026 (was an orphan page a
+    # rebuild would have dropped from the sitemap).
+    faqs = [
+        ("How many words do I need to be conversational?",
+         "About 1,000 of the most common word families cover roughly 80–85% of everyday speech — enough for basic conversation on familiar topics. Around 3,000 reaches about 95% and comfortable conversation. Comfortable reading of books and newspapers takes 8,000–9,000."),
+        ("Should I learn grammar first or vocabulary first?",
+         "Vocabulary first, in useful chunks. The most common 1,000 words carry the grammar glue with them; grammar rules make sense once you have real sentences to attach them to. Learn words inside short phrases, not as bare lists."),
+        ("Why can I read a language but not understand it spoken?",
+         "Reading gives you time; speech does not, and sounds blur together at natural speed. The fix is listening practice with a transcript: listen, read what was actually said, listen again until the blur resolves into words you already know."),
+        ("What is the best way to memorize vocabulary and not forget it?",
+         "Active recall with spaced repetition: test yourself, and review each word just before you would forget it. Short daily sessions beat long rare ones, and using each word in a sentence of your own beats re-reading a list."),
+    ]
+    schema = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    faq_items = "".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in faqs)
+    html = head("How Many Words Do You Need to Be Conversational? | LINGUA",
+                "About 1,000 common words cover most everyday speech; 3,000 cover about 95%. The coverage landmarks, honest pace maths, and how long each stage takes.",
+                "/how-many-words-to-be-conversational/", extra_schema=schema)
+    html += f"""
+<div class="wrap">
+<section class="hero">
+  <p class="kicker">Answer in 10 seconds</p>
+  <h1>How many words to be conversational?</h1>
+  <p class="lede"><strong>About 1,000</strong> of the most common words for basic conversation,
+  <strong>about 3,000</strong> for comfortable everyday fluency. The first thousand does most of
+  the work — words are wildly unequal, and frequency-first learning is the whole trick.</p>
+</section>
+{ad("page-top")}
+<section class="block">
+  <h2>The coverage landmarks</h2>
+  <table class="facts">
+  <tr><th>250–500 words</th><td>Survival: greetings, numbers, simple requests, labelling the world.</td></tr>
+  <tr><th>~1,000 word families</th><td>Roughly 80–85% of everyday speech. Gist of simple conversation; one unknown word in five or six.</td></tr>
+  <tr><th>2,000–3,000</th><td>About 95% of speech. You hold real conversations; gaps are guessable from context.</td></tr>
+  <tr><th>5,000</th><td>Comfortable with films, podcasts and most non-technical writing.</td></tr>
+  <tr><th>8,000–9,000</th><td>About 98% of writing — novels and newspapers without constant lookups.</td></tr>
+  </table>
+  <p class="muted">Coverage figures from vocabulary research (Nation; Adolphs &amp; Schmitt), measured
+  mainly on English — the shape holds across languages, exact counts vary. Counts are word
+  <em>families</em> (learn = learns, learned, learning), not separate forms.</p>
+  <h2>How long each stage takes</h2>
+  <table class="facts">
+  <tr><th>10 new words a day</th><td>1,000 words in about 3 months · 3,000 in about 10 months</td></tr>
+  <tr><th>20 new words a day</th><td>1,000 in about 7 weeks · 3,000 in about 5 months — review load doubles too</td></tr>
+  <tr><th>5 new words a day</th><td>1,000 in about 7 months · 3,000 in about 20 months — slow, but it sticks</td></tr>
+  </table>
+  <p>Pair this with the hours road: <a href="/how-long-to-learn-a-language/">how long each language
+  takes by FSI category</a>, at your minutes a day. Then meet the language itself in the
+  <a href="/languages/">atlas of {fmt_num(N_LANG)} languages</a>.</p>
+</section>
+{ad("in-content")}
+<section class="block prose"><h2>Questions, answered plainly</h2>{faq_items}</section>
+{ad("page-bottom")}
+</div>
+"""
+    html += foot()
+    page("/how-many-words-to-be-conversational/", html)
+
 # ============================== SITEMAP / ROBOTS ==============================
 def sitemap_robots():
+    # Pronunciation pages are built by tools/pronunciation_build.py, not
+    # here — carry their URLs (and any other on-disk section) into the
+    # sitemap so a rebuild never silently drops them.
+    import glob as _glob
+    extra = []
+    for f in sorted(_glob.glob(os.path.join(ROOT, "pronunciation", "*", "index.html"))):
+        slug = os.path.basename(os.path.dirname(f))
+        extra.append(BASE + "/pronunciation/" + slug + "/")
+    if os.path.exists(os.path.join(ROOT, "pronunciation", "index.html")):
+        extra.append(BASE + "/pronunciation/")
+    seen = set(URLS)
+    all_urls = URLS + [u for u in extra if u not in seen]
     body = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for u in URLS:
-        body.append(f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>")
+    for u in all_urls:
+        lm = "2026-12-19" if ("how-long-to-learn" in u or "how-many-words" in u) else "2026-12-11"
+        body.append(f"<url><loc>{u}</loc><lastmod>{lm}</lastmod></url>")
     body.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(body))
@@ -1297,6 +1519,8 @@ if __name__ == "__main__":
     sign_page()
     isolates_page()
     small_pages()
+    learn_time_page()
+    words_page()
     print("small pages ok")
     sitemap_robots()
     print("TOTAL URLS:", len(URLS))

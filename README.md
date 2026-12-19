@@ -50,3 +50,7 @@ the Data Sources page. Wikidata **CC0**. Natural Earth public domain.
 - `assets/js/site.js` — lazy search, My Languages (localStorage)
 - `assets/js/compare.js`, `assets/js/ads.js` (fleet ad pattern, keys empty)
 - `language/<glottocode>/`, `family/<glottocode>/`, `region/`, `languages/<letter>/`
+
+## Learn-time guides (19 Dec 2026)
+- How long does it take to learn a language? FSI hours calculator: https://lingua-5bq.pages.dev/how-long-to-learn-a-language/
+- How many words to be conversational? https://lingua-5bq.pages.dev/how-many-words-to-be-conversational/
